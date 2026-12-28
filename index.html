@@ -491,25 +491,38 @@
     </main>
   </div>
 
-  <script>
+    <script>
     // Sincronizar redes y bio automáticamente entre vista móvil y escritorio
     document.getElementById('socials-mobile-box').innerHTML = document.getElementById('socials-source').innerHTML;
     document.getElementById('bio-sidebar-box').innerHTML = document.getElementById('bio-source').innerHTML;
 
-    // Navegación por pestañas
     const buttons = document.querySelectorAll('.top-nav .link');
     const views = document.querySelectorAll('.tab-view');
+    const esPC = () => window.matchMedia('(min-width: 64rem)').matches;
+
+    function mostrarVista(tab) {
+      buttons.forEach(b => b.classList.remove('active'));
+      views.forEach(v => v.classList.remove('active'));
+
+      // En PC, tanto "index" como "projects" muestran "projects"
+      const destino = (esPC() && tab === 'index') ? 'projects' : tab;
+
+      const btnActivo = document.querySelector(`.top-nav .link[data-tab="${tab}"]`);
+      const vistaActiva = document.getElementById(destino);
+
+      if (btnActivo) btnActivo.classList.add('active');
+      if (vistaActiva) vistaActiva.classList.add('active');
+    }
 
     buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.remove('active'));
-        views.forEach(v => v.classList.remove('active'));
-
-        btn.classList.add('active');
-        const target = document.getElementById(btn.dataset.tab);
-        if (target) target.classList.add('active');
-      });
+      btn.addEventListener('click', () => mostrarVista(btn.dataset.tab));
     });
+
+    // Al entrar desde PC, ocultar Who am I? de la derecha y abrir Projects directo
+    if (esPC()) {
+      mostrarVista('index');
+    }
   </script>
+
 </body>
 </html>
